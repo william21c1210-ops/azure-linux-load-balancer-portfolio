@@ -1,5 +1,26 @@
 # Azure Load Balancer 기반 Rocky Linux 장애 격리 및 복구
 
+**English summary:** Personal project from the Data Center Technician (DCT) training course at Microsoft Busan Datacenter Academy (DCA), Cohort 2, July–August 2026.
+
+- **Setup:** Two Rocky Linux VMs without public IPs behind an Azure Standard Load Balancer, with HTTP user traffic and SSH admin access on separate paths.
+- **Fault isolation:** Caused three failures on purpose (HTTP 403 from file permissions, HTTP blocked by firewalld, Nginx stopped) and traced each one by checking service state, TCP 80, localhost, the firewall, and the load balancer path separately.
+- **Recovery:** Configured both VMs with Ansible, then re-ran the same playbook manually to restore the stopped Nginx. The final run reported `changed=0` on both VMs.
+- **Not tested:** A real availability zone outage or an exact 50:50 traffic split.
+
+<details>
+<summary>日本語の要約</summary>
+
+Microsoft Busan Datacenter Academy（DCA）第2期のデータセンター技術者（DCT）コース受講中に行った個人プロジェクトです（2026年7〜8月）。
+
+- **構成:** パブリックIPを持たないRocky Linux VM 2台をAzure Standard Load Balancerの背後に置き、利用者向けのHTTPと管理用のSSHの経路を分けました。
+- **障害の切り分け:** 3種類の障害（ファイル権限によるHTTP 403、firewalldによるHTTP遮断、Nginxの停止）を意図的に起こし、サービスの状態、TCP 80、localhost、ファイアウォール、Load Balancerの経路を分けて確認しました。
+- **復旧:** 2台をAnsibleで設定し、停止したNginxは同じPlaybookを手動で再実行して復旧しました。最後の実行結果は2台とも`changed=0`でした。
+- **未検証:** 実際のゾーン障害と、正確な50:50の負荷分散は試していません。
+
+</details>
+
+---
+
 개별 Public IP가 없는 Rocky Linux VM 두 대를 Azure Load Balancer 뒤에 구성하고, HTTP 사용자 경로와 SSH 기반 관리 경로를 분리했습니다. HTTP 403·firewalld HTTP 차단·Nginx 중지 상황에서 서비스 상태, TCP 80 수신, localhost 응답, firewalld, Load Balancer 경로를 나눠 확인했습니다. 이후 두 VM의 반복 설정과 Nginx 수동 복구에 Ansible을 적용했습니다.
 
 ## Portfolio
@@ -39,11 +60,11 @@ Portal의 50%·100%는 백엔드 정상 상태 비율이며, 트래픽 분산 �
 
 ## 시작한 이유
 
-DCT 과정에서 Azure와 자동 배포 흐름을 학습해 발표한 뒤, Linux 서버와 네트워크 경로를 직접 구성·검증하며 동작을 이해해보고자 이 프로젝트를 시작했습니다.
+Microsoft 데이터센터 아카데미(DCA) 2기의 DCT(Data Center Technician) 교육 과정에서 Azure와 자동 배포 흐름을 학습해 발표한 뒤, Linux 서버와 네트워크 경로를 직접 구성·검증하며 동작을 이해해보고자 이 프로젝트를 시작했습니다.
 
 개별 Public IP가 없는 Rocky Linux VM 두 대를 Azure Load Balancer 뒤에 구성하고, HTTP 사용자 경로와 SSH 관리 경로를 분리했습니다. 서비스 상태, TCP 80 수신, localhost 응답, firewalld, Azure Load Balancer 경로를 계층별로 나눠 확인하며 장애 원인을 구분했습니다.
 
-DCT에서 배운 Ansible은 두 VM에 반복되는 설정을 같은 상태로 맞추고 Nginx 상태를 수동 복구하는 데 적용했습니다.
+DCA 교육 과정에서 배운 Ansible은 두 VM에 반복되는 설정을 같은 상태로 맞추고 Nginx 상태를 수동 복구하는 데 적용했습니다.
 
 ## 현재 구성
 
